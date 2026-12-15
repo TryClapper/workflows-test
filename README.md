@@ -1,3 +1,3 @@
 # workflows-test
 
-A tiny test app for Clapper Workflows. Safe to delete.
+A tiny test app for Clapper Workflows. Safe to delete!
