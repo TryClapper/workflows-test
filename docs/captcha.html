@@ -1,0 +1,5 @@
+<!doctype html><html><body style="margin:0;font:14px -apple-system,sans-serif;display:flex;align-items:center;gap:10px;padding:18px">
+<!-- a stand-in CAPTCHA for tests: a person ticks it (the page then shows its content) -->
+<input type="checkbox" id="c" style="width:22px;height:22px"><label for="c">I'm not a robot</label>
+<script>document.getElementById("c").onchange = () => parent.postMessage("acme-human", "*");</script>
+</body></html>

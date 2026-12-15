@@ -1,0 +1,7 @@
+<!doctype html><html><head><title>Acme ID</title></head><body style="font:14px -apple-system,sans-serif;padding:28px">
+<!-- a stand-in sign-in pop-up (like "Sign in with Google") -->
+<h2>Acme ID</h2><p>Sign in to continue to Acme Billing.</p>
+<input type="email" id="e" placeholder="Email" style="padding:8px;width:100%;margin-bottom:10px">
+<button id="go" style="padding:9px 16px">Continue</button>
+<script>document.getElementById("go").onclick = () => { if (opener) opener.postMessage("acme-id-ok", "*"); window.close(); };</script>
+</body></html>
