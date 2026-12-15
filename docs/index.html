@@ -20,8 +20,8 @@
   h1 { font-size:22px; margin:0 0 4px; font-weight:650; }
   .lead { color:var(--ink2); margin:0 0 24px; }
   .tabs { display:flex; gap:22px; border-bottom:1px solid var(--line); margin-bottom:24px; }
-  .tabs button { background:none; border:0; font:inherit;  padding:8px 0; color:var(--ink2); text-decoration:none; cursor:pointer; border-bottom:2px solid transparent; }
-  .tabs button.on { color:var(--ink); border-color:var(--ink); font-weight:550; }
+  .tabs a { padding:8px 0; color:var(--ink2); text-decoration:none; cursor:pointer; border-bottom:2px solid transparent; }
+  .tabs a.on { color:var(--ink); border-color:var(--ink); font-weight:550; }
   .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:20px 22px; margin-bottom:16px; }
   .card h2 { font-size:15px; margin:0 0 4px; }
   .card p { color:var(--ink2); margin:0 0 14px; }
@@ -44,10 +44,10 @@
   <aside>
     <div class="logo"><i></i>Acme Billing</div>
     <nav>
-      <a href="#home" data-go="home" class="on">Home</a>
-      <a href="#home" data-go="home">Invoices</a>
-      <a href="#home" data-go="home">Customers</a>
-      <a href="#settings" data-go="settings">Settings</a>
+      <a data-go="home" class="on">Home</a>
+      <a data-go="home">Invoices</a>
+      <a data-go="home">Customers</a>
+      <a data-go="settings">Settings</a>
     </nav>
   </aside>
   <main>
@@ -64,9 +64,9 @@
       <h1>Settings</h1>
       <p class="lead">Your workspace, plans and payments.</p>
       <div class="tabs">
-        <button type="button" data-tab="general" class="on">General</button>
-        <button type="button" data-tab="recovery">Recovery</button>
-        <button type="button" data-tab="general">Team</button>
+        <a data-tab="general" class="on">General</a>
+        <a data-tab="recovery">Recovery</a>
+        <a data-tab="general">Team</a>
       </div>
       <div id="general">
         <div class="card"><h2>Workspace</h2><p>Acme Inc. · USD · Europe/London</p></div>
@@ -100,10 +100,9 @@
     for (const s of ["home", "settings"]) document.getElementById(s).hidden = s !== id;
     document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.textContent === (id === "home" ? "Home" : "Settings")));
   };
-  document.querySelectorAll("nav a").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); history.replaceState(null, "", "#" + a.dataset.go); show(a.dataset.go); }));
-  if (location.hash === "#settings") show("settings");
-  document.querySelectorAll(".tabs button").forEach((a) => a.addEventListener("click", () => {
-    document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === a));
+  document.querySelectorAll("nav a").forEach((a) => a.addEventListener("click", () => show(a.dataset.go)));
+  document.querySelectorAll(".tabs a").forEach((a) => a.addEventListener("click", () => {
+    document.querySelectorAll(".tabs a").forEach((x) => x.classList.toggle("on", x === a));
     document.getElementById("general").hidden = a.dataset.tab !== "general";
     document.getElementById("recovery").hidden = a.dataset.tab !== "recovery";
   }));
