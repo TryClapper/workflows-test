@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acme Billing</title>
+<style>
+  :root { --ink:#16181d; --ink2:#5b616e; --line:#e6e8ec; --bg:#f7f8fa; --brand:#4f46e5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; color:var(--ink); background:var(--bg); }
+  .app { display:grid; grid-template-columns:232px 1fr; min-height:100vh; }
+  aside { background:#fff; border-right:1px solid var(--line); padding:18px 12px; }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:650; font-size:15px; padding:4px 10px 18px; }
+  .logo i { width:26px; height:26px; border-radius:7px; background:var(--brand); display:inline-block; }
+  nav a { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:6px; color:var(--ink2); text-decoration:none; cursor:pointer; }
+  nav a:hover { background:var(--bg); color:var(--ink); }
+  nav a.on { background:#eef0ff; color:var(--brand); font-weight:550; }
+  nav .sub { margin-left:22px; }
+  main { padding:32px 40px; max-width:920px; }
+  h1 { font-size:22px; margin:0 0 4px; font-weight:650; }
+  .lead { color:var(--ink2); margin:0 0 24px; }
+  .tabs { display:flex; gap:22px; border-bottom:1px solid var(--line); margin-bottom:24px; }
+  .tabs a { padding:8px 0; color:var(--ink2); text-decoration:none; cursor:pointer; border-bottom:2px solid transparent; }
+  .tabs a.on { color:var(--ink); border-color:var(--ink); font-weight:550; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:20px 22px; margin-bottom:16px; }
+  .card h2 { font-size:15px; margin:0 0 4px; }
+  .card p { color:var(--ink2); margin:0 0 14px; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-weight:550; color:var(--ink2); font-size:12.5px; padding:8px 0; border-bottom:1px solid var(--line); }
+  td { padding:12px 0; border-bottom:1px solid var(--line); }
+  tr:last-child td { border-bottom:0; }
+  input[type=number] { width:76px; padding:7px 9px; border:1px solid #cfd3da; border-radius:6px; font:inherit; }
+  .unit { color:var(--ink2); margin-left:8px; }
+  .btn { background:var(--ink); color:#fff; border:0; border-radius:6px; padding:9px 16px; font:inherit; font-weight:550; cursor:pointer; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .stat b { display:block; font-size:22px; }
+  .toast { position:fixed; bottom:24px; right:24px; background:var(--ink); color:#fff; padding:10px 16px; border-radius:8px; display:none; }
+  .err { color:#b42318; font-size:12.5px; margin-left:10px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo"><i></i>Acme Billing</div>
+    <nav>
+      <a data-go="home" class="on">Home</a>
+      <a data-go="home">Invoices</a>
+      <a data-go="home">Customers</a>
+      <a data-go="settings">Settings</a>
+    </nav>
+  </aside>
+  <main>
+    <section id="home">
+      <h1>Home</h1>
+      <p class="lead">Your payments this month.</p>
+      <div class="stats">
+        <div class="card stat"><span class="lead">Collected</span><b>$48,210</b></div>
+        <div class="card stat"><span class="lead">Failed payments</span><b>37</b></div>
+        <div class="card stat"><span class="lead">Recovered</span><b>$6,940</b></div>
+      </div>
+    </section>
+    <section id="settings" hidden>
+      <h1>Settings</h1>
+      <p class="lead">Your workspace, plans and payments.</p>
+      <div class="tabs">
+        <a data-tab="general" class="on">General</a>
+        <a data-tab="recovery">Recovery</a>
+        <a data-tab="general">Team</a>
+      </div>
+      <div id="general">
+        <div class="card"><h2>Workspace</h2><p>Acme Inc. · USD · Europe/London</p></div>
+      </div>
+      <div id="recovery" hidden>
+        <div class="card">
+          <h2>Retry window</h2>
+          <p>How many days failed payments are retried for each plan (1 to 30).</p>
+          <table>
+            <thead><tr><th>Plan</th><th>Retry failed payments for</th></tr></thead>
+            <tbody id="plans"></tbody>
+          </table>
+        </div>
+        <button class="btn" id="save">Save changes</button>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast">Retry windows saved</div>
+<script>
+  const plans = [
+    { id: "starter", name: "Starter", days: 7 },
+    { id: "pro", name: "Pro", days: 14 },
+    { id: "scale", name: "Scale", days: 21 },
+  ];
+  const body = document.getElementById("plans");
+  body.innerHTML = plans.map((p) =>
+    `<tr><td>${p.name}</td><td><input type="number" min="1" max="30" value="${p.days}" aria-label="${p.name} retry window in days" data-plan="${p.id}"><span class="unit">days</span><span class="err" hidden>1 to 30 days</span></td></tr>`
+  ).join("");
+  const show = (id) => {
+    for (const s of ["home", "settings"]) document.getElementById(s).hidden = s !== id;
+    document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.textContent === (id === "home" ? "Home" : "Settings")));
+  };
+  document.querySelectorAll("nav a").forEach((a) => a.addEventListener("click", () => show(a.dataset.go)));
+  document.querySelectorAll(".tabs a").forEach((a) => a.addEventListener("click", () => {
+    document.querySelectorAll(".tabs a").forEach((x) => x.classList.toggle("on", x === a));
+    document.getElementById("general").hidden = a.dataset.tab !== "general";
+    document.getElementById("recovery").hidden = a.dataset.tab !== "recovery";
+  }));
+  document.getElementById("save").addEventListener("click", () => {
+    let ok = true;
+    document.querySelectorAll("input[data-plan]").forEach((i) => {
+      const bad = !(Number(i.value) >= 1 && Number(i.value) <= 30);
+      i.parentElement.querySelector(".err").hidden = !bad;
+      ok = ok && !bad;
+    });
+    if (!ok) return;
+    const t = document.getElementById("toast");
+    t.style.display = "block";
+    setTimeout(() => (t.style.display = "none"), 2500);
+  });
+</script>
+</body>
+</html>
