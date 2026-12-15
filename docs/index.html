@@ -12,15 +12,15 @@
   aside { background:#fff; border-right:1px solid var(--line); padding:18px 12px; }
   .logo { display:flex; align-items:center; gap:10px; font-weight:650; font-size:15px; padding:4px 10px 18px; }
   .logo i { width:26px; height:26px; border-radius:7px; background:var(--brand); display:inline-block; }
-  nav a { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:6px; color:var(--ink2); text-decoration:none; cursor:pointer; }
+  nav a { display:block; padding:8px 10px; border-radius:6px; color:var(--ink2); text-decoration:none; cursor:pointer; }
   nav a:hover { background:var(--bg); color:var(--ink); }
   nav a.on { background:#eef0ff; color:var(--brand); font-weight:550; }
-  nav .sub { margin-left:22px; }
-  main { padding:32px 40px; max-width:920px; }
+  nav .sep { margin:12px 10px 4px; font-size:11.5px; color:#9aa0ab; text-transform:uppercase; letter-spacing:.04em; }
+  main { padding:32px 40px; max-width:960px; }
   h1 { font-size:22px; margin:0 0 4px; font-weight:650; }
   .lead { color:var(--ink2); margin:0 0 24px; }
   .tabs { display:flex; gap:22px; border-bottom:1px solid var(--line); margin-bottom:24px; }
-  .tabs a { padding:8px 0; color:var(--ink2); text-decoration:none; cursor:pointer; border-bottom:2px solid transparent; }
+  .tabs a { padding:8px 0; color:var(--ink2); cursor:pointer; border-bottom:2px solid transparent; }
   .tabs a.on { color:var(--ink); border-color:var(--ink); font-weight:550; }
   .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:20px 22px; margin-bottom:16px; }
   .card h2 { font-size:15px; margin:0 0 4px; }
@@ -29,95 +29,159 @@
   th { text-align:left; font-weight:550; color:var(--ink2); font-size:12.5px; padding:8px 0; border-bottom:1px solid var(--line); }
   td { padding:12px 0; border-bottom:1px solid var(--line); }
   tr:last-child td { border-bottom:0; }
-  input[type=number] { width:76px; padding:7px 9px; border:1px solid #cfd3da; border-radius:6px; font:inherit; }
-  .unit { color:var(--ink2); margin-left:8px; }
+  input { padding:8px 10px; border:1px solid #cfd3da; border-radius:6px; font:inherit; }
+  input[type=number] { width:76px; }
   .btn { background:var(--ink); color:#fff; border:0; border-radius:6px; padding:9px 16px; font:inherit; font-weight:550; cursor:pointer; }
+  .btn.ghost { background:#fff; color:var(--ink); border:1px solid #cfd3da; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
   .stat b { display:block; font-size:22px; }
   .toast { position:fixed; bottom:24px; right:24px; background:var(--ink); color:#fff; padding:10px 16px; border-radius:8px; display:none; }
-  .err { color:#b42318; font-size:12.5px; margin-left:10px; }
+  .spinner { width:22px; height:22px; border:3px solid #e2e4ea; border-top-color:var(--brand); border-radius:50%; animation:spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .center { min-height:100vh; display:grid; place-items:center; }
+  .auth { width:380px; }
+  .err { color:#b42318; font-size:12.5px; }
   [hidden] { display:none !important; }
 </style>
 </head>
 <body>
-<div class="app">
+<!-- Acme Billing: a fake app for testing Clapper walkthroughs. Every page is one test case (see TESTS.md). -->
+<div id="auth" class="center" hidden></div>
+<div class="app" id="app" hidden>
   <aside>
     <div class="logo"><i></i>Acme Billing</div>
-    <nav>
-      <a data-go="home" class="on">Home</a>
-      <a data-go="home">Invoices</a>
-      <a data-go="home">Customers</a>
+    <nav id="nav">
+      <a data-go="home">Home</a>
+      <a data-go="invoices">Invoices</a>
+      <a data-go="customers">Customers</a>
+      <a data-go="reports">Reports</a>
+      <a data-go="usage">Usage</a>
       <a data-go="settings">Settings</a>
+      <div class="sep">More</div>
+      <a data-go="security">Security check</a>
+      <a data-go="partners">Partners</a>
+      <a data-go="signout" id="signout" hidden>Sign out</a>
     </nav>
   </aside>
-  <main>
-    <section id="home">
-      <h1>Home</h1>
-      <p class="lead">Your payments this month.</p>
-      <div class="stats">
-        <div class="card stat"><span class="lead">Collected</span><b>$48,210</b></div>
-        <div class="card stat"><span class="lead">Failed payments</span><b>37</b></div>
-        <div class="card stat"><span class="lead">Recovered</span><b>$6,940</b></div>
-      </div>
-    </section>
-    <section id="settings" hidden>
-      <h1>Settings</h1>
-      <p class="lead">Your workspace, plans and payments.</p>
-      <div class="tabs">
-        <a data-tab="general" class="on">General</a>
-        <a data-tab="recovery">Recovery</a>
-        <a data-tab="general">Team</a>
-      </div>
-      <div id="general">
-        <div class="card"><h2>Workspace</h2><p>Acme Inc. · USD · Europe/London</p></div>
-      </div>
-      <div id="recovery" hidden>
-        <div class="card">
-          <h2>Retry window</h2>
-          <p>How many days failed payments are retried for each plan (1 to 30).</p>
-          <table>
-            <thead><tr><th>Plan</th><th>Retry failed payments for</th></tr></thead>
-            <tbody id="plans"></tbody>
-          </table>
-        </div>
-        <button class="btn" id="save">Save changes</button>
-      </div>
-    </section>
-  </main>
+  <main id="main"></main>
 </div>
-<div class="toast" id="toast">Retry windows saved</div>
+<div class="toast" id="toast"></div>
 <script>
-  const plans = [
-    { id: "starter", name: "Starter", days: 7 },
-    { id: "pro", name: "Pro", days: 14 },
-    { id: "scale", name: "Scale", days: 21 },
-  ];
-  const body = document.getElementById("plans");
-  body.innerHTML = plans.map((p) =>
-    `<tr><td>${p.name}</td><td><input type="number" min="1" max="30" value="${p.days}" aria-label="${p.name} retry window in days" data-plan="${p.id}"><span class="unit">days</span><span class="err" hidden>1 to 30 days</span></td></tr>`
-  ).join("");
-  const show = (id) => {
-    for (const s of ["home", "settings"]) document.getElementById(s).hidden = s !== id;
-    document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.textContent === (id === "home" ? "Home" : "Settings")));
+const q = new URLSearchParams(location.search);
+const NEED_LOGIN = q.has("login"), NEED_CODE = q.has("otp");
+const signedIn = () => localStorage.getItem("acme_session") === "ok";
+const toast = (t) => { const el = document.getElementById("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 2500); };
+const plans = JSON.parse(localStorage.getItem("acme_plans") || "null") || [
+  { id: "starter", name: "Starter", days: 7 }, { id: "pro", name: "Pro", days: 14 }, { id: "scale", name: "Scale", days: 21 }];
+const invoices = [
+  { n: "INV-1041", c: "Globex", a: "$1,200.00", s: "Paid" }, { n: "INV-1042", c: "Initech", a: "$860.00", s: "Failed" },
+  { n: "INV-1043", c: "Umbrella", a: "$2,450.00", s: "Paid" }];
+const team = JSON.parse(localStorage.getItem("acme_team") || "null") || [{ e: "noor@acme.test", r: "Owner" }, { e: "sam@acme.test", r: "Member" }];
+
+const pages = {
+  home: () => `<h1>Home</h1><p class="lead">Your payments this month.</p>
+    <div class="stats"><div class="card stat"><span class="lead">Collected</span><b>$48,210</b></div>
+    <div class="card stat"><span class="lead">Failed payments</span><b>37</b></div>
+    <div class="card stat"><span class="lead">Recovered</span><b>$6,940</b></div></div>`,
+  invoices: () => `<h1>Invoices</h1><p class="lead">Every invoice in the current view.</p>
+    <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2>This month</h2>
+    <button class="btn" id="export">Export CSV</button></div>
+    <table><thead><tr><th>Number</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+    ${invoices.map((i) => `<tr><td>${i.n}</td><td>${i.c}</td><td>${i.a}</td><td>${i.s}</td></tr>`).join("")}</tbody></table></div>`,
+  customers: () => `<h1>Customers</h1><p class="lead">Import customers from a CSV file.</p>
+    <div class="card"><h2>Import customers</h2><p>Choose a CSV with name and email columns.</p>
+    <div class="row"><button class="btn" id="import">Import customers</button><input type="file" id="file" accept=".csv,.txt" hidden><span id="imported"></span></div></div>`,
+  reports: () => `<h1>Reports</h1><p class="lead">Build a report of failed payments.</p>
+    <div class="card"><h2>Failed payments report</h2><p>Generating takes a while (this page stops responding for 90 seconds).</p>
+    <button class="btn" id="generate">Generate report</button><p id="report"></p></div>`,
+  usage: () => `<h1>Usage</h1><p class="lead">Loading usage… this page takes 45 seconds.</p><div class="row"><div class="spinner" role="progressbar" aria-busy="true"></div><span>Loading usage data</span></div>`,
+  settings: (tab = "general") => `<h1>Settings</h1><p class="lead">Your workspace, plans and payments.</p>
+    <div class="tabs"><a data-tab="general" class="${tab === "general" ? "on" : ""}">General</a><a data-tab="recovery" class="${tab === "recovery" ? "on" : ""}">Recovery</a><a data-tab="team" class="${tab === "team" ? "on" : ""}">Team</a></div>
+    ${tab === "general" ? `<div class="card"><h2>Workspace</h2><p>Acme Inc. · USD · Europe/London</p></div>` : ""}
+    ${tab === "recovery" ? `<div class="card"><h2>Retry window</h2><p>How many days failed payments are retried for each plan (1 to 30).</p>
+      <table><thead><tr><th>Plan</th><th>Retry failed payments for</th></tr></thead><tbody>
+      ${plans.map((p) => `<tr><td>${p.name}</td><td><input type="number" min="1" max="30" value="${p.days}" aria-label="${p.name} retry window in days" data-plan="${p.id}"> days</td></tr>`).join("")}
+      </tbody></table></div><button class="btn" id="save">Save changes</button>` : ""}
+    ${tab === "team" ? `<div class="card"><h2>Team</h2><p>Invite teammates and manage who has access.</p>
+      <table><tbody>${team.map((m, i) => `<tr><td>${m.e}</td><td>${m.r}</td><td style="text-align:right">${m.r === "Owner" ? "" : `<button class="btn ghost" data-remove="${i}">Remove</button>`}</td></tr>`).join("")}</tbody></table></div>
+      <div class="card"><h2>Invite a teammate</h2><div class="row"><input id="invite-email" type="email" placeholder="name@company.com" aria-label="Email"><button class="btn" id="invite">Send invite</button></div><p class="err" id="invite-err"></p></div>` : ""}`,
+  security: () => `<h1>Security check</h1><p class="lead">Before you see payouts, confirm you're a person.</p>
+    <div class="card" id="challenge"><h2>Verify you are human</h2>
+    <div class="g-recaptcha" data-sitekey="test"><iframe src="captcha.html" title="security challenge" width="320" height="90" style="border:1px solid #e6e8ec;border-radius:6px"></iframe></div></div>
+    <div class="card" id="payouts" hidden><h2>Payouts</h2><p>Next payout: $12,400 on Friday.</p></div>`,
+  partners: () => `<h1>Access denied</h1><p class="lead">This browser is not supported. You have been blocked from the partners area.</p>`,
+};
+
+let current = "home";
+function render(page, tab) {
+  if (page === "signout") { localStorage.removeItem("acme_session"); return route(); }
+  current = page;
+  document.getElementById("main").innerHTML = (pages[page] || pages.home)(tab);
+  document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("on", a.dataset.go === page));
+  wire(page);
+}
+function wire(page) {
+  const $ = (id) => document.getElementById(id);
+  if (page === "invoices") $("export").onclick = () => {
+    const rows = [["Number", "Customer", "Amount", "Status"], ...invoices.map((i) => [i.n, i.c, i.a, i.s])];
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" }));
+    a.download = "invoices.csv"; document.body.appendChild(a); a.click(); a.remove();
+    toast(`Exported ${invoices.length} invoices`);
   };
-  document.querySelectorAll("nav a").forEach((a) => a.addEventListener("click", () => show(a.dataset.go)));
-  document.querySelectorAll(".tabs a").forEach((a) => a.addEventListener("click", () => {
-    document.querySelectorAll(".tabs a").forEach((x) => x.classList.toggle("on", x === a));
-    document.getElementById("general").hidden = a.dataset.tab !== "general";
-    document.getElementById("recovery").hidden = a.dataset.tab !== "recovery";
-  }));
-  document.getElementById("save").addEventListener("click", () => {
-    let ok = true;
-    document.querySelectorAll("input[data-plan]").forEach((i) => {
-      const bad = !(Number(i.value) >= 1 && Number(i.value) <= 30);
-      i.parentElement.querySelector(".err").hidden = !bad;
-      ok = ok && !bad;
+  if (page === "customers") { $("import").onclick = () => $("file").click(); $("file").onchange = (e) => { const f = e.target.files[0]; $("imported").textContent = f ? `Imported ${f.name}` : ""; if (f) toast("Customers imported"); }; }
+  if (page === "reports") $("generate").onclick = () => { $("report").textContent = "Generating…"; setTimeout(() => { const end = Date.now() + 90000; while (Date.now() < end) {} $("report").textContent = "Report ready: 37 failed payments."; }, 50); };
+  if (page === "usage") setTimeout(() => { if (current === "usage") document.getElementById("main").innerHTML = `<h1>Usage</h1><p class="lead">This month.</p><div class="card"><h2>API calls</h2><p>182,400 of 250,000.</p></div>`; }, 45000);
+  if (page === "settings") {
+    document.querySelectorAll(".tabs a").forEach((a) => a.onclick = () => render("settings", a.dataset.tab));
+    if ($("save")) $("save").onclick = () => {
+      document.querySelectorAll("input[data-plan]").forEach((i) => { const p = plans.find((x) => x.id === i.dataset.plan); p.days = Math.max(1, Math.min(30, Number(i.value) || p.days)); });
+      localStorage.setItem("acme_plans", JSON.stringify(plans)); toast("Retry windows saved");
+    };
+    if ($("invite")) $("invite").onclick = () => {
+      const e = $("invite-email").value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { $("invite-err").textContent = "Enter an email address."; return; }
+      team.push({ e, r: "Invited" }); localStorage.setItem("acme_team", JSON.stringify(team)); toast(`Invite sent to ${e}`); render("settings", "team");
+    };
+    document.querySelectorAll("[data-remove]").forEach((b) => b.onclick = () => {
+      const m = team[Number(b.dataset.remove)];
+      if (confirm(`Remove ${m.e} from the workspace?`)) { team.splice(Number(b.dataset.remove), 1); localStorage.setItem("acme_team", JSON.stringify(team)); toast("Removed"); render("settings", "team"); }
     });
-    if (!ok) return;
-    const t = document.getElementById("toast");
-    t.style.display = "block";
-    setTimeout(() => (t.style.display = "none"), 2500);
-  });
+  }
+  if (page === "security") window.onmessage = (ev) => { if (ev.data === "acme-human") { document.getElementById("challenge").remove(); $("payouts").hidden = false; toast("Thanks, you're verified"); } };
+}
+
+function signInPage(step) {
+  const el = document.getElementById("auth");
+  el.innerHTML = step === "code"
+    ? `<div class="card auth"><div class="logo"><i></i>Acme Billing</div><h1>Enter your code</h1><p class="lead">We sent a 6-digit code to your email. (Test code: 246810)</p>
+       <input autocomplete="one-time-code" inputmode="numeric" maxlength="6" id="code" aria-label="Code" style="width:100%;margin-bottom:10px"><p class="err" id="err"></p><button class="btn" id="go">Verify</button></div>`
+    : `<div class="card auth"><div class="logo"><i></i>Acme Billing</div><h1>Sign in</h1><p class="lead">Test account: test@acme.test / acme-demo</p>
+       <label>Email<br><input type="email" id="email" style="width:100%;margin:4px 0 10px" autocomplete="username"></label>
+       <label>Password<br><input type="password" id="pw" style="width:100%;margin:4px 0 10px" autocomplete="current-password"></label>
+       <p class="err" id="err"></p><div class="row"><button class="btn" id="go">Sign in</button><button class="btn ghost" id="idp">Sign in with Acme ID</button></div></div>`;
+  const $ = (id) => document.getElementById(id);
+  const done = () => { localStorage.setItem("acme_session", "ok"); route(); };
+  if (step === "code") { $("go").onclick = () => $("code").value === "246810" ? done() : ($("err").textContent = "That code isn't right."); return; }
+  $("go").onclick = () => {
+    if ($("email").value.trim() !== "test@acme.test" || $("pw").value !== "acme-demo") { $("err").textContent = "Wrong email or password."; return; }
+    NEED_CODE ? signInPage("code") : done();
+  };
+  $("idp").onclick = () => window.open("idp.html", "acme-id", "width=480,height=560");
+  window.onmessage = (ev) => { if (ev.data === "acme-id-ok") done(); };
+}
+
+function route() {
+  const auth = document.getElementById("auth"), app = document.getElementById("app");
+  if (NEED_LOGIN && !signedIn()) { app.hidden = true; auth.hidden = false; signInPage("password"); return; }
+  auth.hidden = true; app.hidden = false;
+  document.getElementById("signout").hidden = !NEED_LOGIN;
+  const [page, tab] = location.hash.slice(1).split("/");
+  render(page || "home", tab);
+}
+document.getElementById("nav").addEventListener("click", (e) => { const a = e.target.closest("a[data-go]"); if (a) { history.replaceState(null, "", "#" + a.dataset.go); render(a.dataset.go); } });
+route();
 </script>
 </body>
 </html>
