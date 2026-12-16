@@ -74,6 +74,11 @@ const signedIn = () => localStorage.getItem("acme_session") === "ok";
 const toast = (t) => { const el = document.getElementById("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 2500); };
 const plans = JSON.parse(localStorage.getItem("acme_plans") || "null") || [
   { id: "starter", name: "Starter", days: 7 }, { id: "pro", name: "Pro", days: 14 }, { id: "scale", name: "Scale", days: 21 }];
+const customers = JSON.parse(localStorage.getItem("acme_customers") || "null") || [
+  { name: "Globex", failed: 3, paused: false },
+  { name: "Initech", failed: 1, paused: false },
+  { name: "Umbrella", failed: 2, paused: false },
+];
 const invoices = [
   { n: "INV-1041", c: "Globex", a: "$1,200.00", s: "Paid" }, { n: "INV-1042", c: "Initech", a: "$860.00", s: "Failed" },
   { n: "INV-1043", c: "Umbrella", a: "$2,450.00", s: "Paid" }];
@@ -89,7 +94,10 @@ const pages = {
     <button class="btn" id="export">Export CSV</button></div>
     <table><thead><tr><th>Number</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead><tbody>
     ${invoices.map((i) => `<tr><td>${i.n}</td><td>${i.c}</td><td>${i.a}</td><td>${i.s}</td></tr>`).join("")}</tbody></table></div>`,
-  customers: () => `<h1>Customers</h1><p class="lead">Import customers from a CSV file.</p>
+  customers: () => `<h1>Customers</h1><p class="lead">Your customers, and importing more from a CSV file.</p>
+    <div class="card"><h2>Payment retries</h2><p>Pause retries for a customer who is sorting out their card, so they aren't charged again meanwhile.</p>
+    <table><thead><tr><th>Customer</th><th>Failed payments</th><th>Retries</th><th></th></tr></thead><tbody>
+    ${customers.map((c, i) => `<tr><td>${c.name}</td><td>${c.failed}</td><td>${c.paused ? "Paused" : "On"}</td><td><button class="btn ghost" data-pause="${i}">${c.paused ? "Resume retries" : "Pause retries"}</button></td></tr>`).join("")}</tbody></table></div>
     <div class="card"><h2>Import customers</h2><p>Choose a CSV with name and email columns.</p>
     <div class="row"><button class="btn" id="import">Import customers</button><input type="file" id="file" accept=".csv,.txt" hidden><span id="imported"></span></div></div>`,
   reports: () => `<h1>Reports</h1><p class="lead">Build a report of failed payments.</p>
@@ -130,6 +138,11 @@ function wire(page) {
     a.download = "invoices.csv"; document.body.appendChild(a); a.click(); a.remove();
     toast(`Exported ${invoices.length} invoices`);
   };
+  if (page === "customers") document.querySelectorAll("button[data-pause]").forEach((b) => b.onclick = () => {
+    const c = customers[Number(b.dataset.pause)]; c.paused = !c.paused;
+    localStorage.setItem("acme_customers", JSON.stringify(customers)); render("customers");
+    toast(c.paused ? `Retries paused for ${c.name}` : `Retries resumed for ${c.name}`);
+  });
   if (page === "customers") { $("import").onclick = () => $("file").click(); $("file").onchange = (e) => { const f = e.target.files[0]; $("imported").textContent = f ? `Imported ${f.name}` : ""; if (f) toast("Customers imported"); }; }
   if (page === "reports") $("generate").onclick = () => { $("report").textContent = "Generating…"; setTimeout(() => { const end = Date.now() + 90000; while (Date.now() < end) {} $("report").textContent = "Report ready: 37 failed payments."; }, 50); };
   if (page === "usage") setTimeout(() => { if (current === "usage") document.getElementById("main").innerHTML = `<h1>Usage</h1><p class="lead">This month.</p><div class="card"><h2>API calls</h2><p>182,400 of 250,000.</p></div>`; }, 45000);
